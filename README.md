@@ -1,5 +1,7 @@
 # Dense LU Decomposition in C++17: Accuracy, Stability, and Performance Analysis
 
+[![CI](https://github.com/Amitesh-Saini/dense-lu-cpp/actions/workflows/ci.yml/badge.svg)](https://github.com/Amitesh-Saini/dense-lu-cpp/actions/workflows/ci.yml)
+
 A from-scratch dense direct solver implementing Gaussian elimination with partial pivoting in C++17. The implementation computes the factorization PA = LU, solves linear systems via forward and backward substitution, and is verified against a suite of structured matrix families. Performance is benchmarked against Eigen's `PartialPivLU` across matrix sizes up to n = 2048. The project studies numerical correctness, backward stability, conditioning effects, and computational scaling — grounded in the error analysis of Dahlquist and Björck [1].
 
 This is a deliberately serial, unblocked implementation: no external BLAS/LAPACK calls, no blocking, no SIMD intrinsics, and no threading. The project is the first in a planned sequence, and its purpose is to understand the numerical behavior of dense LU — pivoting, growth, backward error, conditioning — with every floating-point operation visible in the source, before any performance machinery obscures the algorithm. Eigen is used only as an external reference for correctness and performance comparison, not as a dependency of the solver itself.
@@ -394,13 +396,13 @@ Additional storage for multiple RHS ($8n \cdot n_\text{rhs}$ bytes) is negligibl
 
 ## 7. Building and Running
 
-**Requirements:** C++17 compiler, CMake ≥ 3.20, Eigen 5.0.1 . Python ≥ 3.8 with Matplotlib for plots only.
+**Requirements:** C++17 compiler, CMake ≥ 3.20, Eigen 5.0.1. Python ≥ 3.11 for plots only (see [Plot](#plot)).
 
 ### Build
 
 ```bash
 git clone https://github.com/Amitesh-Saini/dense-lu-cpp.git
-cd <repository-name>
+cd dense-lu-cpp
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
@@ -417,11 +419,22 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
       -DEigen3_DIR="<path-to-eigen3-cmake>"
 ```
 
+Ubuntu 24.04's `libeigen3-dev` package is Eigen 3.4.0, which is too old to build the benchmarks. Use [Docker](#docker), or install 5.0.1 from source as shown in the `Dockerfile`.
+
 Windows (Visual Studio):
 
 ```powershell
 cmake -S . -B build
 cmake --build build --config Release
+```
+
+### Docker
+
+Builds the project with Eigen 5.0.1 and runs the test suite. No local compiler, CMake, or Eigen needed.
+
+```bash
+docker build -t dense-lu .
+docker run --rm dense-lu
 ```
 
 ### Run
@@ -431,7 +444,7 @@ cmake --build build --config Release
 ./build/solve_demo      # worked example with residual output
 ./build/steady_heat_1d  # solver applied to a 1D steady heat equation
 ./build/test_lu         # correctness and accuracy test suite
-./build/bench_lu        # performance benchmarks; writes CSV to results/
+./build/bench_lu        # performance benchmarks; writes CSV to data/
 
 # Windows
 .\build\Release\solve_demo.exe
@@ -443,6 +456,7 @@ cmake --build build --config Release
 ### Plot
 
 ```bash
+pip install -r requirements.txt
 python scripts/plot_bench.py    # Linux / macOS
 py scripts\plot_bench.py        # Windows
 ```
