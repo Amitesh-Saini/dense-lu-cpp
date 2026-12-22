@@ -38,6 +38,7 @@ should come before SIMD.
 | System-level cache | 8 or 16 MB | looked up, sources disagree |
 | Peak bandwidth, whole chip | 68.25 GB/s | looked up (AnandTech) |
 | Peak math, one performance core | 51.2 GFLOP/s | looked up (University of Jena) |
+| Data moved by the LU update | 8 bytes per flop | counted from the code, not measured |
 | STREAM runs on a performance core | yes | assumed, not checked |
 
 ### Prediction 1
@@ -53,31 +54,47 @@ the other cores are idle.
 
 ### Check against existing data
 
-- LU limit if bandwidth is 17 GB/s: ___ GFLOP/s
+- LU limit if bandwidth is 17 GB/s: about 2.13 GFLOP/s
 - Measured LU speed at n = 2048: about 7.2 GFLOP/s
-- Do these agree? ___
+- Do these agree? No. The LU ran over 3x faster than this limit allows, so one
+  core must get more than a quarter of the bandwidth.
 
-### Prediction 2 (only if the check changed my mind)
+Cache does not explain the gap. The part of the factorization that fits in L2
+is only about 23% of the work. The other 77% at 2.13 GFLOP/s would take about
+2 seconds, but the whole run took 0.8 seconds.
 
-___ GB/s, because ___
+### Prediction 2
+
+**About 55 GB/s.**
+
+My LU runs at 7.2 GFLOP/s and needs about 8 bytes per operation, so it must be
+getting about 7.2 x 8 = 57.6 GB/s. I went slightly lower because part of the
+work fits in cache and probably runs faster than the RAM part.
+
+**What changed:** Prediction 1 assumed each core gets a fixed quarter of the
+bandwidth. My LU data suggests one core can use most of it when the others are
+idle.
 
 ### Setup
 
 - Machine: MacBook Air, Late 2020, Apple M1, 8 GB
 - Benchmark: STREAM (John McCalpin), 1 thread
 - Array size: 20,000,000 doubles (160 MB per array, 480 MB total)
-- Compiler and flags: ___
-- Repetitions: ___
-- Other programs closed: ___
+- Compiler and flags: AppleClang, `-O3 -DSTREAM_ARRAY_SIZE=20000000 -DNTIMES=20`
+- Repetitions: 20 per run, 3 runs, 30 seconds apart
+- Power: plugged in, Low Power Mode off
+- Other programs: closed, including Docker Desktop
 
 ### Result
 
-| Kernel | Best rate (GB/s) |
-|---|---|
-| Copy | |
-| Scale | |
-| Add | |
-| Triad | |
+Best rate from each run, in GB/s:
+
+| Kernel | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|
+| Copy | | | |
+| Scale | | | |
+| Add | | | |
+| Triad | | | |
 
 ### Explanation
 
