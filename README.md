@@ -24,23 +24,6 @@ The performance consequences of these choices are quantified in Section 6 and di
 
 ---
 
-## Work in progress: AI-assisted numerical investigation
-
-I am developing a Python extension that uses an LLM to select and
-run experiments through the existing C++ LU test runner.
-
-The initial goal is to search a bounded set of matrix configurations
-for cases with small relative residual but large relative forward
-error. The application will validate experiment requests, enforce
-execution limits, and check success directly from solver results.
-
-Planned evaluation compares the model's experiment choices with
-simple search baselines and records experiment counts, token usage,
-and latency.
-
-This extension is under development. Its capabilities and evaluation
-results will be documented as they are implemented.
-
 ## 1. Mathematical Background
 
 ### 1.1 LU Factorization with Partial Pivoting
@@ -411,7 +394,7 @@ Additional storage for multiple RHS ($8n \cdot n_\text{rhs}$ bytes) is negligibl
 
 ## 7. Building and Running
 
-**Requirements:** C++17 compiler, CMake ≥ 3.20, Eigen ≥ 3.4 . Python ≥ 3.8 with Matplotlib for plots only.
+**Requirements:** C++17 compiler, CMake ≥ 3.20, Eigen 5.0.1 . Python ≥ 3.8 with Matplotlib for plots only.
 
 ### Build
 

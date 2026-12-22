@@ -1,0 +1,30 @@
+# Git and GitHub files: not needed to build
+.git/
+.github/
+.gitignore
+
+# Build folders from my Mac: the image makes its own
+build/
+out/
+
+# Benchmark results and plots
+data/
+plots/
+
+# Python plotting: the image only builds the C++ code
+scripts/
+requirements.txt
+
+# Docs and Docker's own files
+README.md
+Dockerfile
+.dockerignore
+
+# Mac and editor files, in any folder
+**/.DS_Store
+.vscode/
+
+# Secrets: never in an image
+.env
+*.pem
+*.key
